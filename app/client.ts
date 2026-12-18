@@ -17,9 +17,13 @@ export async function connect(chain: Network) {
   const wallet = createWalletClient({
     chain, transport: custom(window.ethereum)
   })
+  await wallet.requestAddresses()
+  if (await wallet.getChainId() !== chain.id) {
+    await wallet.switchChain({ id: chain.id })
+  }
   if (await wallet.getChainId() !== chain.id)
-    throw Error('Выберите в кошельке сеть ' + chain.name)
-  const [account] = await wallet.requestAddresses()
+    throw Error('Выберите для сайта сеть ' + chain.name)
+  const [account] = await wallet.getAddresses()
   if (!account) throw Error('Нет доступа к аккаунту')
   return { wallet, account }
 }
